@@ -1,46 +1,114 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
-const visitorCount = Math.floor(Math.random() * 999) + 1;
+const EMOJIS = ["💩","🤮","👁️","🦷","🪳","🐛","🤢","👹","🧟","💀","🪰","🦠","🧠","👽","🫠"];
+
+const FloatingEmoji = ({ emoji, style }: { emoji: string; style: React.CSSProperties }) => (
+  <div className="fixed pointer-events-none text-4xl animate-float-chaos z-50" style={style}>
+    {emoji}
+  </div>
+);
 
 const Index = () => {
   const [clicks, setClicks] = useState(0);
   const [guestbook, setGuestbook] = useState<string[]>([
-    "gr8 site!!! - xXx_DarkAngel_xXx",
-    "how do i download more RAM?? - CoolDude99",
-    "FIRST!!!! - anonymous",
+    "gr8 site!!! made me physically ill - xXx_DarkAngel_xXx",
+    "i can feel my eyes bleeding - CoolDude99",
+    "my therapist told me to stop visiting this page - anonymous",
+    "WHY - someone's mom",
+    "i showed this to my doctor and they prescribed me glasses removal surgery - websurf3r",
   ]);
   const [newEntry, setNewEntry] = useState("");
+  const [tilt, setTilt] = useState({ x: 0, y: 0 });
+  const [floatingEmojis] = useState(() =>
+    Array.from({ length: 20 }, (_, i) => ({
+      emoji: EMOJIS[i % EMOJIS.length],
+      style: {
+        top: `${Math.random() * 90}%`,
+        left: `${Math.random() * 90}%`,
+        animationDelay: `${Math.random() * 3}s`,
+        animationDuration: `${2 + Math.random() * 4}s`,
+        fontSize: `${20 + Math.random() * 40}px`,
+        opacity: 0.6 + Math.random() * 0.4,
+      },
+    }))
+  );
+
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      setTilt({
+        x: (e.clientX / window.innerWidth - 0.5) * 5,
+        y: (e.clientY / window.innerHeight - 0.5) * 5,
+      });
+    };
+    window.addEventListener("mousemove", handler);
+    return () => window.removeEventListener("mousemove", handler);
+  }, []);
 
   return (
-    <div className="min-h-screen bg-background text-foreground overflow-hidden">
-      {/* Marquee Banner */}
-      <div className="bg-primary py-2 border-y-4 border-accent overflow-hidden">
-        <div className="animate-marquee whitespace-nowrap text-2xl font-bold text-primary-foreground">
-          🚧🚧🚧 WELCOME TO THE BEST WEBSITE EVER!!! 🚧🚧🚧 UNDER CONSTRUCTION SINCE 1997 🚧🚧🚧 YOU ARE VISITOR #{visitorCount} 🚧🚧🚧 PLEASE SIGN MY GUESTBOOK 🚧🚧🚧
+    <div
+      className="min-h-screen bg-background text-foreground overflow-hidden relative"
+      style={{
+        transform: `perspective(800px) rotateX(${tilt.y}deg) rotateY(${tilt.x}deg)`,
+        backgroundImage: `
+          repeating-linear-gradient(45deg, transparent, transparent 20px, hsla(0,100%,50%,0.15) 20px, hsla(0,100%,50%,0.15) 40px),
+          repeating-linear-gradient(-45deg, transparent, transparent 20px, hsla(120,100%,50%,0.15) 20px, hsla(120,100%,50%,0.15) 40px),
+          repeating-linear-gradient(90deg, transparent, transparent 15px, hsla(240,100%,50%,0.1) 15px, hsla(240,100%,50%,0.1) 30px)
+        `,
+      }}
+    >
+      {/* Floating emoji nightmare */}
+      {floatingEmojis.map((e, i) => (
+        <FloatingEmoji key={i} {...e} />
+      ))}
+
+      {/* Seizure marquee stack */}
+      <div className="animate-bg-seizure py-1 border-y-8 border-primary animate-border-rave overflow-hidden">
+        <div className="animate-marquee whitespace-nowrap text-3xl font-bold text-foreground animate-text-glitch">
+          🚨🚨🚨 W A R N I N G: THIS WEBSITE MAY CAUSE PERMANENT EYE DAMAGE 🚨🚨🚨 PROCEED AT YOUR OWN RISK 🚨🚨🚨 NO REFUNDS ON LOST BRAIN CELLS 🚨🚨🚨 YOU HAVE BEEN WARNED 🚨🚨🚨
+        </div>
+      </div>
+      <div className="bg-primary py-1 overflow-hidden">
+        <div className="animate-marquee whitespace-nowrap text-xl font-bold text-primary-foreground" style={{ animationDirection: "reverse", animationDuration: "7s" }}>
+          💀💀💀 UNDER CONSTRUCTION SINCE THE DAWN OF TIME 💀💀💀 ABANDON ALL HOPE YE WHO SCROLL HERE 💀💀💀 CERTIFIED 100% ORGANIC FREE-RANGE UGLY 💀💀💀
         </div>
       </div>
 
-      {/* Header */}
-      <header className="text-center py-8 bg-card border-b-8 border-dashed border-secondary">
-        <h1 className="text-6xl font-bold animate-rainbow font-papyrus drop-shadow-[3px_3px_0px_hsl(var(--primary))]">
-          ~*~WeLcOmE tO mY hOmEpAgE~*~
+      {/* HEADER FROM HELL */}
+      <header className="text-center py-10 bg-card border-b-[16px] border-double border-accent animate-jitter">
+        <h1
+          className="text-7xl md:text-8xl font-bold animate-rainbow font-papyrus animate-wobble"
+          style={{ letterSpacing: "-3px", lineHeight: "0.9", wordSpacing: "15px" }}
+        >
+          ~*~☠️ wElCoMe 2 tHe UGLY ZONE ☠️~*~
         </h1>
-        <p className="text-3xl text-muted-foreground animate-blink mt-4">
-          ☆★☆ Best viewed in Internet Explorer 4.0 at 800x600 ☆★☆
+        <p className="text-4xl text-card-foreground animate-blink mt-6 animate-shake font-papyrus">
+          ⚠️ BEST VIEWED WITH YOUR EYES CLOSED ⚠️
         </p>
-        <div className="flex justify-center gap-2 mt-4 text-4xl animate-shake">
-          <span>🔥</span><span>💀</span><span>🔥</span><span>💀</span><span>🔥</span>
+        <div className="flex justify-center gap-1 mt-6 text-5xl">
+          {["🤮","💩","🪳","👁️","🦷","🧠","🪰","🤢","👹","🦠"].map((e, i) => (
+            <span key={i} className={i % 2 === 0 ? "animate-spin-fast" : "animate-grow-shrink"} style={{ animationDelay: `${i * 0.1}s` }}>{e}</span>
+          ))}
+        </div>
+        <div className="mt-4 text-2xl animate-text-glitch text-card-foreground">
+          <span className="bg-primary text-primary-foreground px-4 py-1 border-4 border-border animate-border-rave inline-block animate-wobble">
+            👁️ YOU ARE VISITOR #
+            <span className="animate-rainbow text-3xl font-bold">{Math.floor(Math.random() * 9999)}</span>
+            👁️
+          </span>
         </div>
       </header>
 
-      {/* Navigation - ugly table-based feel */}
-      <nav className="bg-secondary py-3 border-y-4 border-dotted border-primary">
-        <div className="flex flex-wrap justify-center gap-1">
-          {["HOME", "ABOUT ME", "MY PETS", "COOL LINKS", "WEBRINGS", "GUESTBOOK"].map((item) => (
+      {/* NAVIGATION CATASTROPHE */}
+      <nav className="animate-bg-seizure py-4 border-y-8 border-dotted border-border animate-border-rave">
+        <div className="flex flex-wrap justify-center gap-2">
+          {["🏠 HOME", "👤 ABOUT ME", "🐱 MY PETS", "🔗 LINKS", "📖 GUESTBOOK", "💀 SKULL PAGE", "🪳 BUG COLLECTION", "🧠 THOUGHTS"].map((item, i) => (
             <button
               key={item}
-              className="bg-accent text-accent-foreground px-4 py-2 border-4 border-primary font-bold text-sm hover:bg-destructive hover:text-destructive-foreground"
-              style={{ fontFamily: "Comic Sans MS, cursive" }}
+              className="bg-card text-card-foreground px-3 py-2 border-4 border-primary font-bold text-base animate-wobble font-papyrus"
+              style={{
+                transform: `rotate(${(i - 4) * 3}deg)`,
+                animationDelay: `${i * 0.15}s`,
+              }}
             >
               {item}
             </button>
@@ -48,74 +116,93 @@ const Index = () => {
         </div>
       </nav>
 
-      {/* Main content area */}
-      <div className="max-w-5xl mx-auto py-8 px-4 flex flex-col lg:flex-row gap-6">
-        {/* Sidebar */}
-        <aside className="lg:w-64 shrink-0 bg-card border-4 border-double border-secondary p-4">
-          <h2 className="text-2xl font-bold text-card-foreground text-center animate-rainbow font-papyrus">
-            COOL STUFF
+      {/* MAIN HORROR */}
+      <div className="max-w-6xl mx-auto py-8 px-4 flex flex-col lg:flex-row gap-8">
+        {/* Sidebar of doom */}
+        <aside className="lg:w-72 shrink-0 bg-secondary border-8 border-double border-primary p-4 animate-jitter">
+          <h2 className="text-3xl font-bold text-secondary-foreground text-center animate-rainbow font-papyrus animate-text-glitch">
+            🦠 COOL ZONE 🦠
           </h2>
-          <hr className="border-2 border-primary my-2" />
-          <div className="text-center space-y-3">
-            <div className="animate-spin-slow inline-block text-5xl">🌐</div>
-            <p className="text-sm text-card-foreground font-bold">
-              This site is <span className="animate-blink text-primary">100% HAND CODED</span> in Notepad!!
+          <hr className="border-4 border-border my-3 animate-border-rave" />
+          <div className="text-center space-y-4">
+            <div className="animate-spin-fast inline-block text-6xl">🌐</div>
+            <div className="animate-spin-fast inline-block text-6xl" style={{ animationDirection: "reverse" }}>🌍</div>
+            
+            <p className="text-sm text-secondary-foreground font-bold bg-muted p-2 border-4 border-border animate-border-rave animate-shake">
+              This site is <span className="animate-blink text-accent-foreground text-xl">100% HAND-CODED</span> in NOTEPAD while blindfolded!!!!!
             </p>
-            <div className="border-4 border-accent bg-background p-2">
-              <p className="text-xs text-foreground font-bold">CLICK COUNTER</p>
+            
+            <div className="border-8 border-double border-accent bg-card p-3 animate-wobble">
+              <p className="text-xs text-card-foreground font-bold animate-rainbow">🖱️ USELESS CLICK COUNTER 🖱️</p>
               <button
                 onClick={() => setClicks(c => c + 1)}
-                className="bg-primary text-primary-foreground px-4 py-2 border-4 border-accent font-bold animate-grow-shrink mt-1"
+                className="bg-primary text-primary-foreground px-6 py-3 border-4 border-accent font-bold animate-grow-shrink mt-2 text-xl animate-border-rave"
               >
                 CLICK ME!!! ({clicks})
               </button>
+              <p className="text-xs text-card-foreground mt-1 animate-blink">
+                {clicks > 10 ? "STOP CLICKING!!!" : clicks > 5 ? "WHY ARE YOU STILL CLICKING?!" : "click it. do it."}
+              </p>
             </div>
-            <div className="text-4xl space-x-1">
-              <span className="animate-spin-slow inline-block">⭐</span>
-              <span className="animate-spin-slow inline-block" style={{ animationDirection: "reverse" }}>🌙</span>
-              <span className="animate-spin-slow inline-block">⭐</span>
+
+            <div className="text-5xl flex justify-center gap-2 flex-wrap">
+              {["⭐","🌙","💫","✨","🌟","⚡"].map((e, i) => (
+                <span key={i} className="animate-spin-slow inline-block" style={{ animationDirection: i % 2 === 0 ? "normal" : "reverse", animationDuration: `${0.5 + i * 0.3}s` }}>{e}</span>
+              ))}
             </div>
-            <p className="text-xs bg-secondary text-secondary-foreground p-2 border-2 border-primary">
-              🎵 MIDI playing: sandstorm.mid 🎵
-            </p>
+
+            <div className="bg-accent text-accent-foreground p-3 border-4 border-border animate-border-rave animate-jitter text-sm">
+              <p className="font-bold">🎵 NOW PLAYING 🎵</p>
+              <p className="animate-rainbow">sandstorm_earrape_remix.midi</p>
+              <p className="text-xs mt-1">(you can't turn it off)</p>
+            </div>
+
+            <div className="bg-primary text-primary-foreground p-2 border-4 border-border animate-shake text-xs">
+              <p className="font-bold">TODAY'S WEATHER:</p>
+              <p className="text-3xl">🌪️💩🔥</p>
+              <p>Raining feces, 666°F</p>
+            </div>
           </div>
         </aside>
 
-        {/* Main column */}
-        <main className="flex-1 space-y-6">
+        {/* Main column of regret */}
+        <main className="flex-1 space-y-8">
           {/* About section */}
-          <section className="bg-destructive border-4 border-double border-foreground p-6">
-            <h2 className="text-4xl font-bold text-destructive-foreground font-papyrus text-center animate-shake">
-              ★ ABOUT ME ★
+          <section className="bg-card border-8 border-double border-secondary p-6 animate-wobble">
+            <h2 className="text-5xl font-bold text-card-foreground font-papyrus text-center animate-shake animate-rainbow">
+              ★ ABOUT THE WEBMASTER ★
             </h2>
-            <div className="mt-4 text-destructive-foreground space-y-3">
-              <p className="text-lg">
-                Hi!!!! My name is <span className="animate-rainbow font-bold text-2xl">W3bMaStEr_2000</span> and this is my AWESOME website!!!!
+            <div className="mt-6 text-card-foreground space-y-4 text-lg">
+              <p>
+                Hi!!!! My name is <span className="animate-rainbow font-bold text-3xl font-papyrus animate-text-glitch inline-block">W3bMaStEr_oF_dOoM</span> and this is my MASTERPIECE!!!!
+              </p>
+              <p className="bg-muted text-muted-foreground p-3 border-4 border-border animate-border-rave animate-jitter">
+                I created this website to PUNISH everyone who said my GeoCities page wasn't "professional enough"!!! WHO'S LAUGHING NOW?!?!?! 😈😈😈
               </p>
               <p>
-                I like: computers 💻, pizza 🍕, my cat Whiskers 🐱, and HTML!!!
+                I like: 💻 destroying retinas, 🍕 comic sans, 🐱 animated GIFs, and ✨ MAXIMUM CHAOS!!!!
               </p>
-              <p>
-                I HATE: homework 📚, broccoli 🥦, and people who steal my GIFs!!!!! 😡😡😡
-              </p>
-              <table className="w-full border-collapse mt-4 border-4 border-accent">
+
+              <table className="w-full border-collapse border-8 border-double border-accent animate-border-rave">
                 <thead>
-                  <tr className="bg-secondary">
-                    <th className="border-2 border-primary p-2 text-secondary-foreground">STAT</th>
-                    <th className="border-2 border-primary p-2 text-secondary-foreground">VALUE</th>
+                  <tr className="animate-bg-seizure">
+                    <th className="border-4 border-primary p-3 text-xl font-papyrus animate-rainbow">STAT</th>
+                    <th className="border-4 border-primary p-3 text-xl font-papyrus animate-rainbow">VALUE</th>
                   </tr>
                 </thead>
                 <tbody>
                   {[
-                    ["Age", "13 and 3/4"],
-                    ["Fav Color", "ALL OF THEM!!!"],
-                    ["Fav Food", "Pizza (duh)"],
-                    ["AIM Screenname", "xX_CoolKid_Xx"],
-                    ["IQ", "Over 9000!!!"],
-                  ].map(([stat, val]) => (
-                    <tr key={stat} className="bg-card odd:bg-muted">
-                      <td className="border-2 border-primary p-2 font-bold text-card-foreground">{stat}</td>
-                      <td className="border-2 border-primary p-2 text-card-foreground">{val}</td>
+                    ["Age", "Old enough to know better"],
+                    ["Fav Color", "ALL OF THEM AT ONCE"],
+                    ["Fav Food", "Raw HTML"],
+                    ["AIM Name", "xX_Cr1nGeL0rD_Xx"],
+                    ["Brain Cells", "ERROR: NOT FOUND"],
+                    ["CSS Skills", "What is CSS?"],
+                    ["Enemies", "Good taste"],
+                  ].map(([stat, val], i) => (
+                    <tr key={stat} className={i % 2 === 0 ? "bg-muted animate-jitter" : "bg-accent animate-shake"}>
+                      <td className="border-4 border-primary p-2 font-bold">{stat}</td>
+                      <td className="border-4 border-primary p-2 animate-rainbow">{val}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -123,54 +210,80 @@ const Index = () => {
             </div>
           </section>
 
+          {/* Disturbing facts */}
+          <section className="bg-primary border-8 border-dotted border-card p-6 animate-jitter animate-border-rave">
+            <h2 className="text-4xl font-bold text-primary-foreground font-papyrus text-center animate-blink">
+              🧠 DISTURBING FACTS 🧠
+            </h2>
+            <ul className="mt-4 space-y-3">
+              {[
+                "You blink about 28,000 times a day. Each blink on this page costs 1 brain cell.",
+                "The average person swallows 8 spiders in their lifetime. This website attracts 8 more.",
+                "Your phone has 10x more bacteria than a toilet seat. This website has 10x more than your phone.",
+                "There are more possible chess games than atoms in the universe. There are more ugly pixels on this page than both combined.",
+                "A cockroach can live for a week without its head. It would still refuse to visit this website.",
+              ].map((fact, i) => (
+                <li key={i} className="bg-card text-card-foreground p-3 border-4 border-secondary animate-wobble font-bold" style={{ transform: `rotate(${(i - 2) * 2}deg)`, animationDelay: `${i * 0.2}s` }}>
+                  🪳 {fact}
+                </li>
+              ))}
+            </ul>
+          </section>
+
           {/* Guestbook */}
-          <section className="bg-muted border-4 border-dashed border-accent p-6">
-            <h2 className="text-3xl font-bold text-muted-foreground font-papyrus text-center animate-blink">
-              📖 SIGN MY GUESTBOOK 📖
+          <section className="bg-muted border-8 border-dashed border-primary p-6 animate-wobble animate-border-rave">
+            <h2 className="text-4xl font-bold text-muted-foreground font-papyrus text-center animate-blink animate-text-glitch">
+              📖 GUESTBOOK OF SUFFERING 📖
             </h2>
             <div className="mt-4 space-y-2">
               {guestbook.map((entry, i) => (
-                <div key={i} className="bg-card border-2 border-primary p-2 text-card-foreground text-sm">
-                  {entry}
+                <div
+                  key={i}
+                  className="bg-card border-4 border-secondary p-3 text-card-foreground text-sm animate-jitter font-bold"
+                  style={{ transform: `rotate(${(i % 2 === 0 ? 1 : -1) * (1 + i * 0.5)}deg)` }}
+                >
+                  💬 {entry}
                 </div>
               ))}
             </div>
-            <div className="mt-4 flex gap-2">
+            <div className="mt-6 flex gap-2 flex-col sm:flex-row">
               <input
                 value={newEntry}
                 onChange={(e) => setNewEntry(e.target.value)}
-                placeholder="Write something COOL!!!"
-                className="flex-1 border-4 border-primary bg-input text-foreground p-2 font-bold"
+                placeholder="Express your SUFFERING!!!"
+                className="flex-1 border-8 border-double border-primary bg-input text-foreground p-3 font-bold text-lg animate-border-rave font-papyrus"
               />
               <button
                 onClick={() => {
                   if (newEntry.trim()) {
-                    setGuestbook([...guestbook, newEntry]);
+                    setGuestbook([...guestbook, `${newEntry} - visitor_${Math.floor(Math.random() * 9999)}`]);
                     setNewEntry("");
                   }
                 }}
-                className="bg-primary text-primary-foreground px-6 py-2 border-4 border-accent font-bold animate-shake"
+                className="bg-destructive text-destructive-foreground px-8 py-3 border-8 border-double border-accent font-bold animate-shake text-xl font-papyrus animate-border-rave"
               >
-                SUBMIT!!!
+                SUBMIT YOUR PAIN!!!
               </button>
             </div>
           </section>
 
           {/* Cool Links */}
-          <section className="bg-accent border-4 border-solid border-primary p-6">
-            <h2 className="text-3xl font-bold text-accent-foreground font-papyrus text-center">
-              🔗 COOL LINKS 🔗
+          <section className="bg-accent border-8 border-solid border-border p-6 animate-jitter animate-border-rave">
+            <h2 className="text-4xl font-bold text-accent-foreground font-papyrus text-center animate-rainbow animate-shake">
+              🔗 LINKS THAT SHOULD NOT EXIST 🔗
             </h2>
-            <ul className="mt-4 space-y-2 text-center">
+            <ul className="mt-4 space-y-3 text-center">
               {[
-                "Download more RAM here!!!",
-                "FREE email!! (HoTmAiL.CoM)",
-                "My friend's website (also ugly)",
-                "HOW TO MAKE UR OWN WEBSITE",
-                "Win a FREE iPod Nano!!!!!",
-              ].map((link) => (
-                <li key={link}>
-                  <span className="text-primary underline font-bold cursor-pointer hover:text-secondary animate-rainbow text-lg">
+                "Download more RAM (100% REAL) (NOT CLICKBAIT)",
+                "FREE iPod Nano (just enter your SSN)",
+                "How to unsee a website (DOCTORS HATE THIS)",
+                "My other website (somehow worse)",
+                "Report this website to the authorities",
+                "Eye bleach (you'll need it)",
+                "Petition to delete the internet",
+              ].map((link, i) => (
+                <li key={link} style={{ transform: `rotate(${(i - 3) * 3}deg)` }}>
+                  <span className="text-primary underline font-bold cursor-pointer animate-rainbow text-xl font-papyrus animate-text-glitch inline-block">
                     👉 {link} 👈
                   </span>
                 </li>
@@ -180,23 +293,24 @@ const Index = () => {
         </main>
       </div>
 
-      {/* Footer */}
-      <footer className="bg-secondary border-t-8 border-dotted border-primary py-8 text-center">
-        <p className="text-secondary-foreground text-sm">
-          © 1997-2026 W3bMaStEr_2000. All rights reserved. DO NOT STEAL!!!!!
+      {/* FOOTER OF DESPAIR */}
+      <footer className="animate-bg-seizure border-t-[16px] border-double border-border py-10 text-center animate-border-rave">
+        <p className="text-foreground text-xl font-bold font-papyrus animate-text-glitch">
+          © 1997-∞ W3bMaStEr_oF_dOoM. All rights cursed.
         </p>
-        <p className="text-secondary-foreground text-xs mt-2">
-          Made with 💖 in Notepad | Best viewed with eyes closed
+        <p className="text-foreground text-sm mt-2 animate-rainbow">
+          Made with 💀 in Notepad | Powered by pure hatred | Best viewed NEVER
         </p>
-        <div className="flex justify-center gap-4 mt-4 text-3xl">
-          <span className="animate-spin-slow">🏗️</span>
-          <span className="animate-blink">⚠️</span>
-          <span className="animate-spin-slow" style={{ animationDirection: "reverse" }}>🏗️</span>
-          <span className="animate-blink">⚠️</span>
-          <span className="animate-spin-slow">🏗️</span>
+        <div className="flex justify-center gap-2 mt-6 text-4xl flex-wrap">
+          {["🏗️","⚠️","☣️","🚧","💀","🪳","🤮","☢️","🏗️","⚠️"].map((e, i) => (
+            <span key={i} className={i % 3 === 0 ? "animate-spin-fast" : i % 3 === 1 ? "animate-blink" : "animate-grow-shrink"} style={{ animationDelay: `${i * 0.1}s` }}>{e}</span>
+          ))}
         </div>
-        <p className="text-xs text-secondary-foreground mt-4 animate-rainbow font-bold">
-          ★ You are visitor #{visitorCount}! ★ Last updated: January 1st, 1997 ★
+        <p className="text-sm text-foreground mt-6 animate-blink font-bold bg-card inline-block px-4 py-2 border-4 border-border animate-border-rave">
+          ⚠️ LAST UPDATED: WHEN THE SUN WAS YOUNG ⚠️
+        </p>
+        <p className="text-xs text-foreground mt-4 font-bold">
+          If you made it this far, congratulations. You are now legally blind.
         </p>
       </footer>
     </div>
