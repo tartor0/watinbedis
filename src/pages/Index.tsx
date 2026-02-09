@@ -1,6 +1,68 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 
 const EMOJIS = ["💩","🤮","👁️","🦷","🪳","🐛","🤢","👹","🧟","💀","🪰","🦠","🧠","👽","🫠"];
+
+const VIRUS_WARNINGS = [
+  { title: "⚠️ CRITICAL VIRUS DETECTED ⚠️", message: "Your computer has 847 viruses!!! Click OK to download more!!!", icon: "🦠" },
+  { title: "🚨 FBI WARNING 🚨", message: "We know what you Googled last summer. Send 3 pizzas to avoid prosecution.", icon: "👮" },
+  { title: "💀 SYSTEM FAILURE 💀", message: "Your hard drive will self-destruct in 10... 9... 8... just kidding. Or am I?", icon: "💣" },
+  { title: "🪳 COCKROACH DETECTED 🪳", message: "A cockroach has been found living inside your CPU. It pays no rent.", icon: "🪳" },
+  { title: "☢️ RADIATION ALERT ☢️", message: "Your screen is now emitting lethal doses of ugly. Seek shelter immediately.", icon: "☢️" },
+  { title: "🧠 IQ TEST RESULTS 🧠", message: "Based on your browsing history, your IQ has decreased by 47 points. Sorry.", icon: "📉" },
+  { title: "🔥 FIREWALL BREACHED 🔥", message: "Hackers are downloading your browser history! They're laughing at your searches!", icon: "😈" },
+  { title: "💩 SPAM DETECTED 💩", message: "You've won $1,000,000!!! Just send us your credit card, SSN, and firstborn child.", icon: "💰" },
+  { title: "👽 ALIEN SIGNAL RECEIVED 👽", message: "Extraterrestrials have seen this website and decided Earth is not worth visiting.", icon: "🛸" },
+  { title: "⚡ BATTERY WARNING ⚡", message: "This website is draining your battery, your will to live, and your faith in humanity.", icon: "🪫" },
+];
+
+const VirusPopup = ({ warning, onClose, position }: { warning: typeof VIRUS_WARNINGS[0]; onClose: () => void; position: { x: number; y: number } }) => (
+  <div
+    className="fixed z-[9999] animate-shake"
+    style={{ left: position.x, top: position.y, maxWidth: "340px" }}
+  >
+    <div className="bg-card border-8 border-double border-border animate-border-rave shadow-[8px_8px_0px_hsl(0,100%,50%)]">
+      <div className="animate-bg-seizure px-3 py-2 flex items-center justify-between">
+        <span className="font-bold text-sm font-papyrus animate-rainbow truncate">
+          {warning.title}
+        </span>
+        <button
+          onClick={onClose}
+          className="bg-destructive text-destructive-foreground px-2 font-bold border-2 border-border text-xs hover:animate-spin-fast"
+        >
+          ✕
+        </button>
+      </div>
+      <div className="bg-card p-4 text-center">
+        <div className="text-6xl animate-grow-shrink mb-3">{warning.icon}</div>
+        <p className="text-card-foreground font-bold font-papyrus text-sm animate-jitter">
+          {warning.message}
+        </p>
+        <div className="flex gap-2 mt-4 justify-center flex-wrap">
+          <button
+            onClick={onClose}
+            className="bg-primary text-primary-foreground px-4 py-2 border-4 border-accent font-bold text-xs animate-wobble font-papyrus"
+          >
+            OK I'M SCARED
+          </button>
+          <button
+            onClick={onClose}
+            className="bg-accent text-accent-foreground px-4 py-2 border-4 border-primary font-bold text-xs animate-wobble font-papyrus"
+          >
+            HELP ME
+          </button>
+          <button
+            onClick={onClose}
+            className="bg-secondary text-secondary-foreground px-4 py-2 border-4 border-border font-bold text-xs animate-wobble font-papyrus"
+          >
+            IGNORE (bad idea)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+type PopupState = { id: number; warning: typeof VIRUS_WARNINGS[0]; position: { x: number; y: number } };
 
 const FloatingEmoji = ({ emoji, style }: { emoji: string; style: React.CSSProperties }) => (
   <div className="fixed pointer-events-none text-4xl animate-float-chaos z-50" style={style}>
@@ -32,6 +94,22 @@ const Index = () => {
       },
     }))
   );
+  const [popups, setPopups] = useState<PopupState[]>([]);
+  const popupIdRef = useState(0);
+
+  const spawnPopup = useCallback(() => {
+    const warning = VIRUS_WARNINGS[Math.floor(Math.random() * VIRUS_WARNINGS.length)];
+    const x = Math.random() * (window.innerWidth - 360);
+    const y = Math.random() * (window.innerHeight - 300);
+    const id = popupIdRef[0]++;
+    setPopups(prev => [...prev, { id, warning, position: { x: Math.max(10, x), y: Math.max(10, y) } }]);
+  }, [popupIdRef]);
+
+  const closePopup = useCallback((id: number) => {
+    setPopups(prev => prev.filter(p => p.id !== id));
+    // Closing one spawns two more after a short delay 😈
+    setTimeout(() => { spawnPopup(); spawnPopup(); }, 800);
+  }, [spawnPopup]);
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {
@@ -43,6 +121,14 @@ const Index = () => {
     window.addEventListener("mousemove", handler);
     return () => window.removeEventListener("mousemove", handler);
   }, []);
+
+  // Spawn popups every 5 seconds
+  useEffect(() => {
+    const interval = setInterval(spawnPopup, 5000);
+    // Spawn first one after 2 seconds
+    const timeout = setTimeout(spawnPopup, 2000);
+    return () => { clearInterval(interval); clearTimeout(timeout); };
+  }, [spawnPopup]);
 
   return (
     <div
@@ -56,6 +142,11 @@ const Index = () => {
         `,
       }}
     >
+      {/* VIRUS POPUPS OF DOOM */}
+      {popups.map(popup => (
+        <VirusPopup key={popup.id} warning={popup.warning} onClose={() => closePopup(popup.id)} position={popup.position} />
+      ))}
+
       {/* Floating emoji nightmare */}
       {floatingEmojis.map((e, i) => (
         <FloatingEmoji key={i} {...e} />
